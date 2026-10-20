@@ -1,0 +1,460 @@
+[
+  {
+    "name": "goto",
+    "description": "Navigates the browser page to a specified URL.",
+    "syntax": "page.goto(url)",
+    "parameters": {
+      "url": "The URL to navigate to."
+    },
+    "example": "page.goto('https://www.youtube.com')",
+    "use_when": "Use when the task requires opening or navigating to a specific website or URL.",
+    "related_tasks": [
+      "open a website",
+      "go to a URL",
+      "navigate to a website",
+      "open YouTube"
+    ]
+  },
+  {
+    "name": "locator",
+    "description": "Creates a locator for finding and interacting with an element using a CSS selector or other selector.",
+    "syntax": "page.locator(selector)",
+    "parameters": {
+      "selector": "CSS selector or supported Playwright selector."
+    },
+    "example": "page.locator('#search').fill('CarryMinati')",
+    "use_when": "Use when an element needs to be located using a CSS selector or generic locator.",
+    "related_tasks": [
+      "find an element",
+      "locate element",
+      "find by CSS selector",
+      "select element"
+    ]
+  },
+  {
+    "name": "click",
+    "description": "Clicks a web page element.",
+    "syntax": "locator.click()",
+    "parameters": {},
+    "example": "page.getByRole('button', {name: 'Search'}).click()",
+    "use_when": "Use when the task requires clicking a button, link, checkbox, or other clickable element.",
+    "related_tasks": [
+      "click button",
+      "click link",
+      "press button",
+      "submit form"
+    ]
+  },
+  {
+    "name": "fill",
+    "description": "Fills an input, textarea, or editable element with text.",
+    "syntax": "locator.fill(value)",
+    "parameters": {
+      "value": "Text that should be entered."
+    },
+    "example": "page.getByPlaceholder('Search').fill('CarryMinati')",
+    "use_when": "Use when text needs to be entered or replaced inside an input field.",
+    "related_tasks": [
+      "enter text",
+      "fill textbox",
+      "search something",
+      "enter username",
+      "enter password"
+    ]
+  },
+  {
+    "name": "type",
+    "description": "Types text into an element character by character.",
+    "syntax": "locator.type(text)",
+    "parameters": {
+      "text": "Text to type."
+    },
+    "example": "page.locator('#search').type('CarryMinati')",
+    "use_when": "Use when text should be typed character by character rather than directly filling the field.",
+    "related_tasks": [
+      "type text",
+      "type into input",
+      "write text",
+      "enter characters"
+    ]
+  },
+  {
+    "name": "press",
+    "description": "Presses a keyboard key on an element.",
+    "syntax": "locator.press(key)",
+    "parameters": {
+      "key": "Keyboard key such as Enter, Escape, Tab, ArrowDown, or Control+A."
+    },
+    "example": "page.getByPlaceholder('Search').press('Enter')",
+    "use_when": "Use when the task requires pressing a keyboard key.",
+    "related_tasks": [
+      "press Enter",
+      "press Escape",
+      "press Tab",
+      "keyboard action"
+    ]
+  },
+  {
+    "name": "getByRole",
+    "description": "Finds an element using its accessible ARIA role and optional accessible name.",
+    "syntax": "page.getByRole(role, options)",
+    "parameters": {
+      "role": "ARIA role such as button, textbox, link, checkbox, heading.",
+      "options": "Optional filters such as name."
+    },
+    "example": "page.getByRole('button', {name: 'Search'})",
+    "use_when": "Use when an element can be identified reliably by its accessible role or name.",
+    "related_tasks": [
+      "find button",
+      "find textbox",
+      "find link",
+      "find checkbox",
+      "find element by role"
+    ]
+  },
+  {
+    "name": "getByText",
+    "description": "Finds an element based on its visible text.",
+    "syntax": "page.getByText(text, options)",
+    "parameters": {
+      "text": "Visible text of the element.",
+      "options": "Optional locator filtering options."
+    },
+    "example": "page.getByText('Sign in').click()",
+    "use_when": "Use when the target element can be identified by visible text.",
+    "related_tasks": [
+      "find text",
+      "click text",
+      "find element by text",
+      "locate visible text"
+    ]
+  },
+  {
+    "name": "getByLabel",
+    "description": "Finds a form control using its associated label.",
+    "syntax": "page.getByLabel(text, options)",
+    "parameters": {
+      "text": "Label text associated with the form control.",
+      "options": "Optional locator filtering options."
+    },
+    "example": "page.getByLabel('Email').fill('user@example.com')",
+    "use_when": "Use when a form input can be identified using its visible label.",
+    "related_tasks": [
+      "find input by label",
+      "fill email",
+      "find form field",
+      "locate labeled input"
+    ]
+  },
+  {
+    "name": "getByPlaceholder",
+    "description": "Finds an input element using its placeholder text.",
+    "syntax": "page.getByPlaceholder(text, options)",
+    "parameters": {
+      "text": "Placeholder text of the input.",
+      "options": "Optional locator filtering options."
+    },
+    "example": "page.getByPlaceholder('Search').fill('CarryMinati')",
+    "use_when": "Use when an input can be identified by its placeholder text.",
+    "related_tasks": [
+      "find search box",
+      "find input by placeholder",
+      "search field",
+      "locate textbox"
+    ]
+  },
+  {
+    "name": "waitForSelector",
+    "description": "Waits until an element matching a selector reaches the required state.",
+    "syntax": "page.waitForSelector(selector, options)",
+    "parameters": {
+      "selector": "CSS selector or supported selector.",
+      "options": "Optional state and timeout settings."
+    },
+    "example": "page.waitForSelector('#results')",
+    "use_when": "Use when the automation must wait for a specific element to appear or become ready.",
+    "related_tasks": [
+      "wait for element",
+      "wait until loaded",
+      "wait for selector",
+      "wait for results"
+    ]
+  },
+  {
+    "name": "waitForLoadState",
+    "description": "Waits until the page reaches a specified loading state.",
+    "syntax": "page.waitForLoadState(state)",
+    "parameters": {
+      "state": "Loading state such as load, domcontentloaded, or networkidle."
+    },
+    "example": "page.waitForLoadState('networkidle')",
+    "use_when": "Use when the automation needs to wait for page loading to complete.",
+    "related_tasks": [
+      "wait for page load",
+      "wait until website loads",
+      "wait for network",
+      "page loading"
+    ]
+  },
+  {
+    "name": "waitForURL",
+    "description": "Waits until the page URL matches a specified URL or pattern.",
+    "syntax": "page.waitForURL(url)",
+    "parameters": {
+      "url": "Expected URL, URL pattern, or matching expression."
+    },
+    "example": "page.waitForURL('**/search*')",
+    "use_when": "Use when the automation needs to wait for navigation to a particular URL.",
+    "related_tasks": [
+      "wait for navigation",
+      "wait for URL",
+      "wait after clicking link",
+      "wait for redirect"
+    ]
+  },
+  {
+    "name": "evaluate",
+    "description": "Executes JavaScript code inside the browser page.",
+    "syntax": "page.evaluate(expression)",
+    "parameters": {
+      "expression": "JavaScript expression or function to execute in the page."
+    },
+    "example": "page.evaluate(() => document.title)",
+    "use_when": "Use when normal Playwright APIs cannot perform a required browser-side operation and JavaScript execution is necessary.",
+    "related_tasks": [
+      "execute JavaScript",
+      "run browser script",
+      "access DOM directly",
+      "browser-side code"
+    ]
+  },
+  {
+    "name": "reload",
+    "description": "Reloads the current browser page.",
+    "syntax": "page.reload()",
+    "parameters": {},
+    "example": "page.reload()",
+    "use_when": "Use when the current page needs to be refreshed.",
+    "related_tasks": [
+      "refresh page",
+      "reload website",
+      "refresh browser"
+    ]
+  },
+  {
+    "name": "goBack",
+    "description": "Navigates back to the previous page in browser history.",
+    "syntax": "page.goBack()",
+    "parameters": {},
+    "example": "page.goBack()",
+    "use_when": "Use when the task requires returning to the previous browser page.",
+    "related_tasks": [
+      "go back",
+      "previous page",
+      "return to previous page",
+      "browser back"
+    ]
+  },
+  {
+    "name": "newPage",
+    "description": "Creates a new browser page or tab.",
+    "syntax": "context.newPage()",
+    "parameters": {},
+    "example": "page = context.newPage()",
+    "use_when": "Use when the task requires opening a new browser tab or page.",
+    "related_tasks": [
+      "open new tab",
+      "new browser page",
+      "open another tab",
+      "new tab"
+    ]
+  },
+  {
+    "name": "close",
+    "description": "Closes the current browser page.",
+    "syntax": "page.close()",
+    "parameters": {},
+    "example": "page.close()",
+    "use_when": "Use when the current browser tab or page should be closed.",
+    "related_tasks": [
+      "close tab",
+      "close page",
+      "close browser page"
+    ]
+  },
+  {
+    "name": "screenshot",
+    "description": "Captures a screenshot of the current browser page.",
+    "syntax": "page.screenshot(path=path)",
+    "parameters": {
+      "path": "File path where the screenshot should be saved."
+    },
+    "example": "page.screenshot(path='page.png')",
+    "use_when": "Use when a visual snapshot of the current page is required.",
+    "related_tasks": [
+      "take screenshot",
+      "capture screen",
+      "save screenshot",
+      "capture webpage"
+    ]
+  },
+  {
+    "name": "selectOption",
+    "description": "Selects one or more options from a select dropdown.",
+    "syntax": "locator.selectOption(value)",
+    "parameters": {
+      "value": "Option value, label, or index to select."
+    },
+    "example": "page.locator('#country').selectOption('India')",
+    "use_when": "Use when the task requires selecting an option from a dropdown.",
+    "related_tasks": [
+      "select dropdown",
+      "choose option",
+      "select country",
+      "dropdown selection"
+    ]
+  },
+  {
+    "name": "setInputFiles",
+    "description": "Uploads one or more files through a file input element.",
+    "syntax": "locator.setInputFiles(files)",
+    "parameters": {
+      "files": "Path or paths of files to upload."
+    },
+    "example": "page.locator('input[type=file]').setInputFiles('resume.pdf')",
+    "use_when": "Use when the task requires uploading a file.",
+    "related_tasks": [
+      "upload file",
+      "attach document",
+      "upload resume",
+      "file upload"
+    ]
+  },
+  {
+    "name": "hover",
+    "description": "Moves the mouse pointer over an element.",
+    "syntax": "locator.hover()",
+    "parameters": {},
+    "example": "page.getByText('Products').hover()",
+    "use_when": "Use when hovering over an element is required to reveal menus, tooltips, or other UI elements.",
+    "related_tasks": [
+      "hover element",
+      "mouse over",
+      "open hover menu",
+      "show tooltip"
+    ]
+  },
+  {
+    "name": "check",
+    "description": "Checks a checkbox or radio-like checkable element.",
+    "syntax": "locator.check()",
+    "parameters": {},
+    "example": "page.getByLabel('Accept terms').check()",
+    "use_when": "Use when a checkbox needs to be selected.",
+    "related_tasks": [
+      "check checkbox",
+      "select checkbox",
+      "accept terms",
+      "enable checkbox"
+    ]
+  },
+  {
+    "name": "uncheck",
+    "description": "Unchecks a checkbox.",
+    "syntax": "locator.uncheck()",
+    "parameters": {},
+    "example": "page.getByLabel('Subscribe').uncheck()",
+    "use_when": "Use when a checkbox needs to be deselected.",
+    "related_tasks": [
+      "uncheck checkbox",
+      "deselect checkbox",
+      "disable checkbox"
+    ]
+  },
+  {
+    "name": "textContent",
+    "description": "Returns the text content of an element.",
+    "syntax": "locator.textContent()",
+    "parameters": {},
+    "example": "text = page.locator('.title').textContent()",
+    "use_when": "Use when the automation needs to read text from a web page element.",
+    "related_tasks": [
+      "get text",
+      "read webpage text",
+      "extract text",
+      "read element content"
+    ]
+  },
+  {
+    "name": "inputValue",
+    "description": "Returns the current value of an input element.",
+    "syntax": "locator.inputValue()",
+    "parameters": {},
+    "example": "value = page.getByLabel('Email').inputValue()",
+    "use_when": "Use when the current value entered in an input field needs to be retrieved.",
+    "related_tasks": [
+      "get input value",
+      "read textbox",
+      "check entered value",
+      "retrieve form value"
+    ]
+  },
+  {
+    "name": "count",
+    "description": "Returns the number of elements matching a locator.",
+    "syntax": "locator.count()",
+    "parameters": {},
+    "example": "count = page.locator('.product').count()",
+    "use_when": "Use when the automation needs to know how many matching elements exist.",
+    "related_tasks": [
+      "count elements",
+      "number of results",
+      "count buttons",
+      "count items"
+    ]
+  },
+  {
+    "name": "nth",
+    "description": "Selects the element at a specific zero-based index from multiple matching elements.",
+    "syntax": "locator.nth(index)",
+    "parameters": {
+      "index": "Zero-based index of the element."
+    },
+    "example": "page.locator('.product').nth(2).click()",
+    "use_when": "Use when multiple elements match and a specific element by position needs to be selected.",
+    "related_tasks": [
+      "select third element",
+      "select specific item",
+      "choose element by index",
+      "click second result"
+    ]
+  },
+  {
+    "name": "isVisible",
+    "description": "Checks whether an element is visible on the page.",
+    "syntax": "locator.isVisible()",
+    "parameters": {},
+    "example": "visible = page.getByText('Login').isVisible()",
+    "use_when": "Use when the automation needs to determine whether an element is currently visible.",
+    "related_tasks": [
+      "check visibility",
+      "is element visible",
+      "check if button appears",
+      "verify element visibility"
+    ]
+  },
+  {
+    "name": "scrollIntoViewIfNeeded",
+    "description": "Scrolls an element into the visible viewport if it is not already visible.",
+    "syntax": "locator.scrollIntoViewIfNeeded()",
+    "parameters": {},
+    "example": "page.getByText('Next').scrollIntoViewIfNeeded()",
+    "use_when": "Use when an element needs to be brought into the viewport before interacting with it.",
+    "related_tasks": [
+      "scroll to element",
+      "bring element into view",
+      "scroll down",
+      "make element visible"
+    ]
+  }
+]

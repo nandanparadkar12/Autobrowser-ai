@@ -1,0 +1,9 @@
+.env
+.env*
+!.env.exampole
+.venv/
+venv/
+__pycache__/
+*.pyc
+# Local WebSocket testing
+test_stack/Node.py
