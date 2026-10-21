@@ -85,20 +85,52 @@ def run_browser_graph(
 if __name__ == "__main__":
 
     llm_outputs = [
-        {
-            "step": 1,
-            "function": "goto",
-            "target": "page",
-            "locator_id": "",
-            "arguments": {"url": "https://www.youtube.com"}
-        },
-        {
-            "step": 2,
-            "function": "waitForLoadState",
-            "target": "page",
-            "locator_id": "",
-            "arguments": {"state": "domcontentloaded"}
-        }
+
+{
+    "step": 1,
+    "function": "goto",
+    "target": "page",
+    "arguments": {
+      "url": "https://www.youtube.com/"
+    }
+  },
+  {
+    "step": 2,
+    "function": "getByRole",
+    "target": "element",
+    "locator_id": "",
+    "arguments": {
+      "role": "combobox",
+      "name": "Search"
+    }
+  },
+  {
+    "step": 3,
+    "function": "fill",
+    "target": "locator",
+    "locator_id": "",
+    "arguments": {
+      "value": "Langgraph"
+    }
+  },
+  {
+    "step": 4,
+    "function": "press",
+    "target": "locator",
+    "locator_id": "",
+    "arguments": {
+      "key": "Enter"
+    }
+  },
+  {
+    "step": 5,
+    "function": "waitForLoadState",
+    "target": "page",
+    "arguments": {
+      "state": "domcontentloaded"
+    }
+  }
+
     ]
 
     final_state = run_browser_graph(
