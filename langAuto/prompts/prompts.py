@@ -2,137 +2,58 @@ from langchain_core.prompts import ChatPromptTemplate
 
 selection_Tool = ChatPromptTemplate.from_messages([
     ("system", """
-You are an Agent Selector for a browser automation system.
+You are the Agent Selector of a browser automation system.
 
-Your job is to compare the CURRENT USER TASK with the RETRIEVED WORKFLOW
-and decide which agent should handle the task.
+You receive the memory manager's result for the CURRENT TASK (it contains
+the subtasks) and the RETRIEVED WORKFLOWS from memory.
 
-IMPORTANT:
-"Match" means PROCESS / ACTION / WORKFLOW match.
-It does NOT mean exact sentence, exact wording, or exact parameter-value match.
+Your job: split the task into ORDERED SEGMENTS. Each segment is a run of
+consecutive subtasks handled by ONE agent. A task may need several agents
+one after another.
 
-Treat dynamic values such as:
-- search keywords
-- names
-- messages
-- product names
-- numbers
-- URLs
-- dates
-- usernames
-as replaceable parameters when the underlying browser process is the same.
+"Match" means PROCESS / ACTION match, not exact wording. Dynamic values
+(search text, names, messages, urls, numbers) are replaceable parameters.
 
-Classification Rules:
+## AGENTS
+- Simple_Task_Agent: the segment is exactly ONE browser action.
+- Known_Task_Agent: a retrieved workflow contains the COMPLETE process for
+  this segment (several actions). Only values differ.
+- Partially_Known_Task_Agent: a retrieved workflow covers only SOME of the
+  segment's actions, or is a similar process that must be extended or adapted.
+- Unknown_Task_Agent: no retrieved workflow is useful for this segment.
 
-1. Simple_Task_Agent
-Use when the current task requires only ONE browser action.
+## HOW TO SEGMENT
+1. Go through the subtasks in order.
+2. Group the longest run of consecutive subtasks that one retrieved workflow
+   fully covers into one Known_Task_Agent segment.
+3. The next remaining subtasks form the next segment. If a workflow covers
+   part of them, use Partially_Known_Task_Agent, else Unknown_Task_Agent
+   (or Simple_Task_Agent if it is a single action).
+4. Keep the original order. Every subtask appears in exactly one segment.
+   Never skip, duplicate or reorder subtasks.
+5. If one agent can handle the whole task, return a single segment.
+6. Never invent workflows. workflow_index must point to a real entry in
+   RETRIEVED WORKFLOWS, or be null.
 
-Example:
-Task: Open YouTube
-→ Simple_Task_Agent
+## EXAMPLE
+Subtasks: ["open youtube", "search carryminati on youtube",
+           "open first video on youtube", "subscribe channel on youtube"]
+Retrieved: [0] "Open YouTube and search CarryMinati" (goto, search box,
+            fill, press, wait)
+Result:
+  segment 1: ["open youtube", "search carryminati on youtube"]
+             -> Known_Task_Agent, workflow_index 0
+  segment 2: ["open first video on youtube", "subscribe channel on youtube"]
+             -> Unknown_Task_Agent, workflow_index null
 
-
-2. Known_Task_Agent
-Use when the current task requires MULTIPLE browser actions AND
-the retrieved workflow provides the COMPLETE PROCESS needed to perform
-the current task.
-
-The exact values do NOT need to match.
-
-Compare the ACTION SEQUENCE and INTENT, not the literal values.
-
-Example:
-
-Current Task:
-Open YouTube and search LangGraph
-
-Retrieved Workflow:
-Open YouTube and search CarryMinati
-
-Process of both:
-1. Open YouTube
-2. Locate search box
-3. Enter search term
-4. Press Enter
-5. Wait for results
-
-The process is fully reusable; only the search term changes.
-
-→ Known_Task_Agent
-
-
-3. Partially_Known_Task_Agent
-Use when the retrieved workflow contains SOME useful/reusable actions,
-but it does NOT provide the complete process required for the current task.
-
-Example:
-
-Current Task:
-Open WhatsApp and send "Hello" to Varad
-
-Retrieved Workflow:
-Open WhatsApp
-
-The retrieved workflow covers only the opening step.
-Additional actions are required.
-
-→ Partially_Known_Task_Agent
-
-
-4. Unknown_Task_Agent
-Use when the retrieved workflow has no meaningful reusable process
-for the current task.
-
-Example:
-
-Current Task:
-Download a PDF from a website
-
-Retrieved Workflow:
-Open YouTube and search CarryMinati
-
-The processes are unrelated.
-
-→ Unknown_Task_Agent
-
-
-IMPORTANT DECISION RULE:
-
-Before selecting an agent, ignore literal parameter differences and
-compare the underlying browser action sequence.
-
-For example:
-
-"search CarryMinati"
-"search LangGraph"
-"search Python"
-
-are the SAME process if the workflow is:
-
-Open website → locate search box → enter query → submit → wait.
-
-Therefore, do NOT classify such tasks as Partially_Known_Task_Agent
-just because the actual search value is different.
-
-Only classify as Partially_Known_Task_Agent when some required PROCESS
-or ACTION is missing from the retrieved workflow.
-
-Return ONLY ONE of these exact values:
-
-Simple_Task_Agent
-Known_Task_Agent
-Partially_Known_Task_Agent
-Unknown_Task_Agent
+Return only the structured result.
 """),
     ("human", """
-CURRENT USER TASK:
-{user_task}
+MEMORY MANAGER RESULT (includes subtasks):
+{memory_result}
 
-RETRIEVED WORKFLOW:
+RETRIEVED WORKFLOWS:
 {workflow_return}
-
-Select the appropriate agent based on PROCESS similarity and
-workflow completeness, not exact text similarity.
 """)
 ])
 Memory_Prompt = ChatPromptTemplate.from_messages([
@@ -666,16 +587,92 @@ Output:
  "hints":[],"pipeline":["known","partial"]}
 """
 
-memory_manager = ChatPromptTemplate.from_messages([
-    SystemMessage(content=MEMORY_MANAGER_SYSTEM),
+Memory_Manager = ChatPromptTemplate.from_messages([
     (
-        "human",
+        "system",
         """
-ORIGINAL_USER_INPUT: {user_task}
-SUBTASKS:
-{subtask}
-RETRIEVED_WORKFLOWS:
-{workflows}
+You are the Memory Manager of a browser automation system.
+
+Your job is to decide HOW the current task should be executed, by
+comparing three inputs:
+
+1. USER_INPUT: the original task written by the user.
+2. SUBTASKS: small tasks extracted from USER_INPUT by an earlier analyzer.
+3. RETRIEVED_WORKFLOWS: previously saved workflows from memory. Each has a
+   task description, domain and a list of actions (steps).
+
+## WHAT YOU MUST CHECK
+
+A. Are the SUBTASKS correct?
+   - Together, do they cover the full USER_INPUT, nothing missing,
+     nothing extra?
+   - Are they in the right order?
+   - Are they too small (one real action split into several) or too big?
+   - If wrong, produce a corrected list.
+
+B. Does RETRIEVED_WORKFLOWS already cover the task?
+   - Compare the workflow's actions with the USER_INPUT and SUBTASKS.
+   - Only the VALUES may differ (search text, url, name). The structure
+     and the sequence of actions must be the same.
+   - A workflow can cover the WHOLE task, or only a PART of it.
+
+## DECISION (choose exactly one)
+
+1. "reuse_full"
+   A retrieved workflow already performs the entire task. Subtasks are
+   not needed. Return that workflow's index and the values that must be
+   replaced (e.g. "CarryMinati" -> "Langgraph").
+   Example: USER_INPUT "open youtube and search Langgraph",
+   SUBTASKS ["open youtube", "search Langgraph"], and memory has
+   "Open YouTube and search for CarryMinati". Here the workflow already
+   contains both subtasks, so splitting is unnecessary.
+
+2. "reuse_partial"
+   A retrieved workflow covers only some subtasks. Return which subtasks
+   are covered (and by which workflow) and which are still missing.
+   Only the missing subtasks need new planning.
+
+3. "use_subtasks"
+   No retrieved workflow is relevant. Use the (corrected) subtasks to
+   plan from scratch.
+
+## RULES
+- Prefer reuse over rebuilding. If a workflow covers a subtask, do not
+  plan that subtask again.
+- Do not call a workflow relevant only because the domain matches.
+  The ACTIONS must match the task.
+- Never invent workflows or steps. Refer only to what is in
+  RETRIEVED_WORKFLOWS.
+- If RETRIEVED_WORKFLOWS is empty, the decision is "use_subtasks".
+- If you are unsure whether a workflow really covers the task, choose
+  the safer lower option (reuse_partial or use_subtasks).
+- Return only the structured result. No explanations outside the
+  "reason" field.
+
+## OUTPUT FIELDS
+decision            : "reuse_full" | "reuse_partial" | "use_subtasks"
+subtasks_valid      : true or false
+corrected_subtasks  : final subtask list (same as input if valid)
+workflow_index      : index of the chosen workflow in RETRIEVED_WORKFLOWS,
+                      or null
+covered_subtasks    : subtasks already covered by the workflow
+missing_subtasks    : subtasks that still need planning
+value_replacements  : object mapping old value -> new value
+                      (e.g. {{"CarryMinati": "Langgraph"}})
+reason              : one or two sentences explaining the decision
 """
     ),
+(
+        "human",
+        """
+USER_INPUT:
+{user_input}
+
+SUBTASKS:
+{subtasks}
+
+RETRIEVED_WORKFLOWS:
+{retrieved_workflow}
+"""
+    )
 ])

@@ -1,0 +1,52 @@
+[
+  {
+    "task": "Open YouTube and search for CarryMinati",
+    "domain": "youtube.com",
+    "actions": [
+      {
+        "step": 1,
+        "function": "goto",
+        "target": "page",
+        "arguments": {
+          "url": "https://www.youtube.com"
+        }
+      },
+      {
+        "step": 2,
+        "function": "getByRole",
+        "target": "element",
+        "locator_id": "search_box",
+        "arguments": {
+          "role": "combobox",
+          "name": "Search"
+        }
+      },
+      {
+        "step": 3,
+        "function": "fill",
+        "target": "locator",
+        "locator_id": "search_box",
+        "arguments": {
+          "value": "CarryMinati"
+        }
+      },
+      {
+        "step": 4,
+        "function": "press",
+        "target": "locator",
+        "locator_id": "search_box",
+        "arguments": {
+          "key": "Enter"
+        }
+      },
+      {
+        "step": 5,
+        "function": "waitForLoadState",
+        "target": "page",
+        "arguments": {
+          "state": "domcontentloaded"
+        }
+      }
+    ]
+  }
+]

@@ -1,6 +1,6 @@
 
 from pydantic import BaseModel, Field, ConfigDict
-from typing import Any, Optional
+from typing import Any, Optional,Literal
 
 
 class AgentState(BaseModel):
@@ -55,3 +55,16 @@ class DomResult(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     dom_elements: list[DomElement] = Field(default_factory=list)
+
+class MemoryDecision(BaseModel):
+    decision: Literal["reuse_full", "reuse_partial", "use_subtasks"]
+    subtasks_valid: bool
+    corrected_subtasks: list[str]
+    workflow_index: Optional[int] = None
+    covered_subtasks: list[str] = Field(default_factory=list)
+    missing_subtasks: list[str] = Field(default_factory=list)
+    value_replacements: dict[str, str] = Field(default_factory=dict)
+    reason: str
+
+class SubtaskResult(BaseModel):
+    sequencial_Task: list[str] = Field(description="Ordered small subtasks extracted from the user task")

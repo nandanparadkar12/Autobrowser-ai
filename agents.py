@@ -1,14 +1,14 @@
 from langchain.tools import tool
 from langchain.agents import create_agent
 import json
-from test_stack.state import WorkflowResult, DomResult
+from test_stack.state import WorkflowResult, DomResult,MemoryDecision,SubtaskResult
 from pydantic import ValidationError
 from langAuto.LLM.llm_engin import LLM_Model
 from langAuto.prompts.prompts import (
      Memory_Prompt ,selection_Tool,
      Partial_Task_worklow,Dom_Analyzer,
      Simple_Task_Agent,
-     input_Ananlyzer,memory_manager)
+     input_Ananlyzer,Memory_Manager)
 from langAuto.searchdb2 import search_memory
 from langAuto.searchdb1 import search_functions
 from gaurdrails import (
@@ -18,6 +18,7 @@ from gaurdrails import (
     validate_workflow2
 )
 import os
+import re
 # validate_workflow , guard_input, guard_functions, guard_safety ,
 model = LLM_Model()
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -204,40 +205,87 @@ def simple_Task_Agent(user_Task: str):
        message = Attach_Simple.invoke({"retrive_function":function})
 
 def Memory_mamager_agent(user_Task: str):
+
+    
+    store = {"subtasks": None, "retrieved": None, "decision": None, "agent": None}
+
     @tool(
-        "user input_Analayzer",
-        description = "you have to analyze user_Task and "
+        "user_input_analyzer",
+        description="Analyze the user task and split it into ordered small subtasks. Call this FIRST."
     )
-    def user_input_Analayzer(user_Task):
-        result = input_Ananlyzer.invoke({"user_task":user_Task})
-        subtask = result.sequencial_Task
-        return subtask
+    def user_input_Analayzer() -> list[str]:
+        prompt = input_Ananlyzer.invoke({"user_task": user_Task})
+        text = model.invoke(prompt).content.strip()
+
+        if text.upper().startswith("CLARIFY:"):
+            store["clarify"] = text
+            store["subtasks"] = []
+            return [text]
+
+        # "1. open youtube" -> "open youtube"
+        subtasks = [re.sub(r"^\s*\d+[\.\)]\s*", "", line).strip()
+                    for line in text.splitlines() if line.strip()]
+        store["subtasks"] = subtasks
+        return subtasks
+
     @tool(
-        "Memory_Manager",
-        description = "from subtask you have to retrived and analyze user_input"
+        "memory_manager",
+        description="Search memory using the subtasks, then decide if a saved workflow covers the task. Call this SECOND, after user_input_analyzer."
     )
-    def Memory_manager(user_Task,subtask):
-       retrived_workflow = search_memory(subtask)
-       joint = memory_manager.invoke({"user_task":user_Task},{"SUBTASKS":subtask},{"RETRIVED_WORKFLOW": retrived_workflow})
-       result = model.invoke(joint)
-       return result
+    def Memory_manager() -> str:
+        subtasks = store["subtasks"]
+        hits = search_memory(subtasks, kind="workflow")
+        store["retrieved"] = [h for h in (hits or []) if h]
+
+        prompt = Memory_Manager.invoke({
+            "user_input": user_Task,
+            "subtasks": subtasks,
+            "retrieved_workflow": store["retrieved"],
+        })
+        decision = model.with_structured_output(MemoryDecision).invoke(prompt)
+        store["decision"] = decision
+        return decision.model_dump_json()
+
     @tool(
-        "Memory_Manager",
-        description = "from subtask you have to retrived and analyze user_input")
-    def AgentSelector(result: str):
+        "agent_selector",
+        description="Choose which agent should run (known, partially_known or simple) from the memory manager decision. Call this THIRD, last."
+    )
+    def AgentSelector() -> str:
+        message = selection_Tool.invoke({
+            "memory_result": store["decision"].model_dump_json(),
+            "workflow_return": store["retrieved"],
+        })
+        store["agent"] = model.invoke(message).content
+        return store["agent"]
 
-        # Retrived_workflow = search_memory(user_task)
-        #  only identify the agent 
-        message = selection_Tool.invoke({"memory_result":result})
-        joint = message
-        messages = model.invoke(joint)
-        return messages
+    AGENT_PROMPT = """
+You must follow this exact order and never skip a step:
+1. Call user_input_analyzer to get the subtasks.
+2. Call memory_manager to compare the subtasks with saved workflows.
+3. Call agent_selector to choose the agent.
+Return ONLY the output of agent_selector. Do not summarize or reformat it.
+"""
+    agent3 = create_agent(
+        model,
+        tools=[user_input_Analayzer, Memory_manager, AgentSelector],
+        system_prompt=AGENT_PROMPT,
+    )
 
+    agent3.invoke({"messages": [{"role": "user", "content": user_Task}]})
 
+    return {
+        # "subtasks": store["subtasks"],
+        # "decision": store["decision"],
+        # "retrieved": store["retrieved"],
+        "agent": store["agent"]
+    }
+# def unknown_task_Agent(user_task: str):
+
+    
 if __name__ == "__main__":
 
-    result = partially_known_Agent(
-        "Open YouTube and search Langgraph"
+    result = Memory_mamager_agent(
+        "Open YouTube and search Carryminati and click first video "
     )
 
     print("\nFINAL OUTPUT:")
