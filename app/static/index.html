@@ -1,0 +1,139 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AutoBrowser Agent</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+
+<div class="app-container">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="logo">◈</div>
+            <h2>AutoBrowser-Ai</h2>
+        </div>
+
+        <button class="new-chat" id="newChat">
+            <span>＋</span> New Chat
+        </button>
+
+        <div class="sidebar-label">WORKSPACE</div>
+
+        <div class="nav-item active">
+            <span>◈</span> Browser Agent
+        </div>
+
+        <div class="nav-item">
+            <span>⌘</span> Automation
+        </div>
+
+        <div class="sidebar-bottom">
+            <div class="connection">
+                <span class="status-dot"></span>
+                <div>
+                    <strong>Local Backend</strong>
+                    <small id="apiStatus">Checking API...</small>
+                </div>
+            </div>
+        </div>
+
+    </aside>
+
+
+    <!-- Main Chat -->
+    <main class="main-content">
+
+        <header class="topbar">
+
+            <div>
+                <h3>Browser Assistant</h3>
+                <small>LangGraph + Playwright Automation</small>
+            </div>
+
+            <div class="top-right">
+                <span class="model-badge">● Local Agent</span>
+            </div>
+
+        </header>
+
+
+        <!-- Chat Area -->
+        <section class="chat-area" id="chatArea">
+
+            <div class="welcome-screen" id="welcomeScreen">
+
+                <div class="welcome-icon">◈</div>
+
+                <h1>What can I do for you?</h1>
+
+                <p>
+                    Give Orbit a task and let it handle
+                    your browser automation.
+                </p>
+
+                <div class="suggestions">
+
+                    <button class="suggestion"
+                        data-prompt="Open YouTube and search LangGraph">
+                        <span>▶</span>
+                        <div>
+                            <strong>Search YouTube</strong>
+                            <small>Find videos on YouTube</small>
+                        </div>
+                    </button>
+
+                    <button class="suggestion"
+                        data-prompt="Open Gmail">
+                        <span>✉</span>
+                        <div>
+                            <strong>Open Gmail</strong>
+                            <small>Navigate to Gmail</small>
+                        </div>
+                    </button>
+
+                </div>
+
+            </div>
+
+            <div id="messages"></div>
+
+        </section>
+
+
+        <!-- Input Area -->
+        <footer class="input-section">
+
+            <div class="input-box">
+
+                <textarea
+                    id="userInput"
+                    placeholder="Message Orbit Agent..."
+                    rows="1"></textarea>
+
+                <button id="sendButton" class="send-button">
+                    ➤
+                </button>
+
+            </div>
+
+            <div class="input-footer">
+                AutoBrowser Agent can make mistakes. Verify important actions.
+            </div>
+
+        </footer>
+
+    </main>
+
+</div>
+
+<script src="/static/script.js"></script>
+
+</body>
+</html>

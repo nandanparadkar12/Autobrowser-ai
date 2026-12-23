@@ -7,3 +7,7 @@ __pycache__/
 *.pyc
 # Local WebSocket testing
 test_stack/Node.py
+
+.env
+__pycache__/
+*.pyc

@@ -1,16 +1,19 @@
-from langchain_ollama import ChatOllama
-
+import json
+from langchain_nvidia_ai_endpoints import ChatNVIDIA
 
 def LLM_Model():
-   
-   model = ChatOllama(
-        model="gpt-oss:120b-cloud",
-        temperature=0.2,
-        num_predict=3000,
+    model= ChatNVIDIA(
+    model ="nvidia/nemotron-3-ultra-550b-a55b",
+
+    temperature=1,
+    top_p=0.95,
+    max_tokens=3000,
+    chat_template_kwargs={"enable_thinking":False},
     )
-   return model
-import time
-# from langchain_ollama import ChatOllama
+    return model
+
+
+
 
 # PROMPT = """
 # You are the USER INPUT ANALYZER of a browser-automation agent system.

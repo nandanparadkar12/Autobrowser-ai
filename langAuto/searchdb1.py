@@ -41,7 +41,3 @@ def search_functions(function_list):
         print("Function search error:", e)
         return None
 
-# list = ["clickk button","fill search Box"]
-# print(search_functions(list))
-# value = "click button  "
-# print(search_function(value))
