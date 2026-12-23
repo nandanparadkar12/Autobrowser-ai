@@ -1,13 +1,13 @@
+# Environment variables / Secrets
 .env
-.env*
-!.env.exampole
+.env.*
+!.env.example
+
+# Virtual environments
 .venv/
 venv/
-__pycache__/
-*.pyc
-# Local WebSocket testing
-test_stack/Node.py
 
-.env
+# Python cache
 __pycache__/
 *.pyc
+
